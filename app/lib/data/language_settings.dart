@@ -7,9 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/app_localizations.dart';
 import '../providers.dart';
 
-/// The app's language, in `<app support>/language.json`: a language code
-/// from lib/l10n ("en", "de"), or null to follow the system's display
-/// language (the default).
+/// The app's language, in `<app support>/language.json`: a language tag
+/// from lib/l10n ("en", "en-US", "de"), or null to follow the system's
+/// display language (the default).
 class LanguageController extends Notifier<String?> {
   File get _file => File('${ref.read(appDirProvider)}/language.json');
 
@@ -21,7 +21,7 @@ class LanguageController extends Notifier<String?> {
       final language = json['language'] as String?;
       // one this build doesn't have follows the system
       return AppLocalizations.supportedLocales.any(
-            (l) => l.languageCode == language,
+            (l) => l.toLanguageTag() == language,
           )
           ? language
           : null;

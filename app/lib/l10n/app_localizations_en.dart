@@ -68,7 +68,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get languageName => 'English';
+  String get languageName => 'English (UK)';
 
   @override
   String get launchAtLogin => 'Open at login';
@@ -178,6 +178,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutLicence => 'Licence';
+
+  @override
+  String get aboutDisclaimer => 'Disclaimer';
+
+  @override
+  String get aboutDisclaimerText =>
+      'Sippier comes as it is, without warranty, and as far as the law allows, codejo and the contributors aren\'t liable for any damage from using it (Apache License 2.0, sections 7 and 8).\n\nYou\'re responsible for the calls made with your accounts and for what your provider charges for them, also for calls made by mistake or by a fault in Sippier.\n\nDon\'t rely on Sippier for emergency calls. Whether a call to an emergency number gets through, and which location the emergency service sees, depends on your provider and network, and without a registration it doesn\'t work at all.\n\nIncoming calls can be missed, for example while the device sleeps, is offline, or Sippier isn\'t running.';
+
+  @override
+  String get termsTitle => 'Before you start';
+
+  @override
+  String get termsIntro =>
+      'To use Sippier, please read and accept these terms.';
+
+  @override
+  String get termsReadLicence => 'Read the licence';
+
+  @override
+  String get termsAccept => 'Accept';
+
+  @override
+  String get termsQuit => 'Quit';
 
   @override
   String get addAccount => 'Add account';
@@ -634,4 +657,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trayQuit => 'Quit Sippier';
+}
+
+/// The translations for English, as used in the United States (`en_US`).
+class AppLocalizationsEnUs extends AppLocalizationsEn {
+  AppLocalizationsEnUs() : super('en_US');
+
+  @override
+  String get languageName => 'English (US)';
+
+  @override
+  String get licences => 'Open-source licenses';
+
+  @override
+  String licenceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count licenses',
+      one: '1 license',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aboutSippierHint => 'Version, author, website and licenses';
+
+  @override
+  String get aboutLicence => 'License';
+
+  @override
+  String get termsReadLicence => 'Read the license';
+
+  @override
+  String get accountsExportWarning =>
+      'The file has your accounts\' passwords in it, unencrypted. Anyone who gets it can use your lines. Keep it somewhere safe, and delete it once you don\'t need it anymore.';
 }

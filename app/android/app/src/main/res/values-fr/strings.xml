@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_service">Prêt pour les appels</string>
+    <string name="channel_service_description">Affichée tant que Sippier reste enregistré en arrière-plan</string>
+    <string name="channel_calls">Appels entrants</string>
+    <string name="notification_ready">Prêt pour les appels</string>
+    <string name="notification_in_call">En communication</string>
+    <string name="notification_quit">Quitter</string>
+    <string name="notification_incoming_call">Appel entrant</string>
+    <string name="caller_unknown">Inconnu</string>
+</resources>

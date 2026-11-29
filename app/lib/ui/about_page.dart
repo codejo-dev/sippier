@@ -64,27 +64,41 @@ class AboutPage extends ConsumerWidget {
           ),
           ListTile(
             title: Text(l.aboutLicence),
-            subtitle: const Text(
-              'Apache License 2.0\nCopyright 2026 The Sippier Authors',
-            ),
+            subtitle: const Text('Apache License 2.0\nCopyright 2026 codejo'),
             isThreeLine: true,
             trailing: const Icon(Icons.open_in_new),
             onTap: () => open(_licence),
           ),
+          // What the licence's sections 7 and 8 mean for a phone; the README
+          // has the same
+          _Header(l.aboutDisclaimer),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
-            child: Text(
-              l.licences,
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: theme.colorScheme.primary,
-              ),
-            ),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Text(l.aboutDisclaimerText, style: muted),
           ),
+          _Header(l.licences),
           const _Licences(),
         ],
       ),
     );
   }
+}
+
+class _Header extends StatelessWidget {
+  const _Header(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
+    child: Text(
+      text,
+      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+        color: Theme.of(context).colorScheme.primary,
+      ),
+    ),
+  );
 }
 
 /// Licences by package, in alphabetical order. Loaded once, the first time

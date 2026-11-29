@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_service">Klaar voor oproepen</string>
+    <string name="channel_service_description">Wordt getoond zolang Sippier op de achtergrond geregistreerd blijft</string>
+    <string name="channel_calls">Inkomende oproepen</string>
+    <string name="notification_ready">Klaar voor oproepen</string>
+    <string name="notification_in_call">In gesprek</string>
+    <string name="notification_quit">Afsluiten</string>
+    <string name="notification_incoming_call">Inkomende oproep</string>
+    <string name="caller_unknown">Onbekend</string>
+</resources>

@@ -103,8 +103,13 @@ class PlatformBridge {
 
   Future<void> cancelIncomingCall() => _invoke('cancelIncomingCall');
 
-  /// Android: ends the process after the core has shut down.
+  /// Ends the app: Android's process after the core has shut down; on
+  /// desktop like the menu bar's or tray's Quit.
   Future<void> quit() => _invoke('quit');
+
+  /// Desktop: brings the window up, also when Sippier started hidden at
+  /// login.
+  Future<void> showWindow() => _invoke('showWindow');
 
   /// Opens a web page in the default browser.
   Future<void> openUrl(String url) => _invoke('openUrl', url);

@@ -53,6 +53,12 @@ class MainFlutterWindow: NSWindow, NSWindowDelegate {
         result(Self.launchAtLogin())
       case "setLaunchAtLogin":
         result(Self.setLaunchAtLogin(call.arguments as? Bool ?? false))
+      case "showWindow":
+        self?.showWindow()
+        result(nil)
+      case "quit":
+        result(nil)
+        NSApp.terminate(nil)
       default:
         result(FlutterMethodNotImplemented)
       }

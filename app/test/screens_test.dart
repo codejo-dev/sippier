@@ -1,5 +1,5 @@
 // Renders every screen with sample data at phone and desktop sizes, in
-// English and German, and fails on layout errors (e.g. overflows). With
+// every language, and fails on layout errors (e.g. overflows). With
 // SCREENSHOTS=1 it also writes PNGs to build/screenshots/<language>/.
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -18,6 +18,7 @@ import 'package:sippier/providers.dart';
 import 'package:sippier/ui/about_page.dart';
 import 'package:sippier/ui/account_form.dart';
 import 'package:sippier/ui/home_shell.dart';
+import 'package:sippier/ui/terms_page.dart';
 import 'package:sippier/ui/theme.dart';
 import 'package:sippier_core/sippier_core.dart';
 
@@ -201,7 +202,7 @@ Future<void> _screen(
           key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
       final image = await boundary.toImage();
       final png = await image.toByteData(format: ui.ImageByteFormat.png);
-      final file = File('build/screenshots/${locale.languageCode}/$name.png');
+      final file = File('build/screenshots/${locale.toLanguageTag()}/$name.png');
       await file.create(recursive: true);
       await file.writeAsBytes(png!.buffer.asUint8List());
     });
@@ -210,8 +211,14 @@ Future<void> _screen(
 
 void main() {
   setUpAll(_loadFonts);
-  for (final locale in const [Locale('en'), Locale('de')]) {
-    group(locale.languageCode, () => _screens(locale));
+  for (final locale in const [
+    Locale('en'),
+    Locale('en', 'US'),
+    Locale('de'),
+    Locale('fr'),
+    Locale('nl'),
+  ]) {
+    group(locale.toLanguageTag(), () => _screens(locale));
   }
 }
 
@@ -282,6 +289,10 @@ void _screens(Locale locale) {
         const HomeShell(),
         tab: 3,
       ),
+    );
+    testWidgets(
+      'terms ($sizeName)',
+      (t) => screen(t, 'terms-$sizeName', size, _accounts, const TermsPage()),
     );
     // The rail's foot on desktop; on phones it opens from the settings
     testWidgets(

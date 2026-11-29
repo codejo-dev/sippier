@@ -195,6 +195,12 @@ void FlutterWindow::SetUpChannel() {
           const auto* on = std::get_if<bool>(call.arguments());
           SetLaunchAtLogin(on && *on);
           result->Success(flutter::EncodableValue(LaunchesAtLogin()));
+        } else if (method == "showWindow") {
+          ShowAndActivate();
+          result->Success();
+        } else if (method == "quit") {
+          result->Success();
+          Quit();
         } else {
           result->NotImplemented();
         }

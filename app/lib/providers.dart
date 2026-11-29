@@ -6,6 +6,7 @@ import 'data/audio_settings.dart';
 import 'data/background_settings.dart';
 import 'data/call_history.dart';
 import 'data/language_settings.dart';
+import 'data/terms.dart';
 import 'l10n/app_localizations.dart';
 import 'phone/log_controller.dart';
 import 'phone/phone_controller.dart';
@@ -20,10 +21,17 @@ final languageProvider = NotifierProvider<LanguageController, String?>(
   LanguageController.new,
 );
 
+/// The settings keep a language as a tag, "de" or "en-US" (English is
+/// British unless it's en-US).
+Locale localeFromTag(String tag) {
+  final parts = tag.split(RegExp('[-_]'));
+  return Locale(parts.first, parts.length > 1 ? parts[1] : null);
+}
+
 /// The language the app shows: the one picked in the settings, else the
 /// system's display language as MaterialApp resolves it.
 Locale appLocale(String? language) => language != null
-    ? Locale(language)
+    ? localeFromTag(language)
     : basicLocaleListResolution(
         WidgetsBinding.instance.platformDispatcher.locales,
         AppLocalizations.supportedLocales,
@@ -48,6 +56,11 @@ class _LocaleObserver with WidgetsBindingObserver {
   @override
   void didChangeLocales(List<Locale>? locales) => onChange();
 }
+
+/// The user accepted the current terms; nothing else runs before.
+final termsAcceptedProvider = NotifierProvider<TermsController, bool>(
+  TermsController.new,
+);
 
 final accountStoreProvider = Provider(
   (ref) => AccountStore(ref.watch(appDirProvider)),

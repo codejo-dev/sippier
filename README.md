@@ -136,6 +136,30 @@ release key and asks for its details, or takes a keystore you already made
 workflow and in `app/android/key.properties` for local builds. Back up the keystore and its
 password; without them no later APK installs as an update.
 
+## Disclaimer
+
+Sippier is provided "as is", without warranty of any kind, and as far as
+the law allows, codejo and Sippier's contributors aren't liable for any
+damage arising from its use; sections 7 and 8 of the [licence](LICENSE) set
+this out. For a phone, that means in particular:
+
+- **Calls and costs.** Sippier places calls with your SIP accounts, through
+  your providers. You're responsible for every call made with them and for
+  what your providers charge, including calls made by mistake, by a fault
+  in Sippier, or by someone else using your device.
+- **Emergency calls.** Don't rely on Sippier to reach emergency services.
+  Whether a call to 112, 911 or another emergency number gets through, and
+  which location the emergency service sees, depends on your provider and
+  network; without a network or a registration it doesn't work at all.
+  Keep another way to make emergency calls.
+- **Incoming calls** can be missed, for example while the device sleeps or
+  is offline, or Sippier isn't running.
+- **Account exports** contain your passwords unencrypted. Keeping them safe
+  is up to you.
+
+Sippier isn't affiliated with or endorsed by any SIP provider. Providers
+named in this repository are examples it was tested with.
+
 ## Licence
 
 Apache License 2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE).

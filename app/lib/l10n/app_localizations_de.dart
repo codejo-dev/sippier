@@ -182,6 +182,29 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aboutLicence => 'Lizenz';
 
   @override
+  String get aboutDisclaimer => 'Haftungsausschluss';
+
+  @override
+  String get aboutDisclaimerText =>
+      'Sippier wird so bereitgestellt, wie es ist, ohne Gewährleistung, und soweit gesetzlich zulässig, haften codejo und die Mitwirkenden nicht für Schäden durch seine Nutzung (Apache License 2.0, Abschnitte 7 und 8).\n\nFür die Anrufe über deine Konten und was dein Anbieter dafür berechnet, bist du verantwortlich, auch für Anrufe aus Versehen oder durch einen Fehler in Sippier.\n\nVerlass dich bei Notrufen nicht auf Sippier. Ob ein Anruf bei einer Notrufnummer durchkommt und welcher Standort der Notrufstelle angezeigt wird, hängt von deinem Anbieter und Netz ab, und ohne Registrierung geht er gar nicht.\n\nEingehende Anrufe können verloren gehen, etwa während das Gerät schläft, offline ist oder Sippier nicht läuft.';
+
+  @override
+  String get termsTitle => 'Bevor es losgeht';
+
+  @override
+  String get termsIntro =>
+      'Um Sippier zu nutzen, lies bitte diese Bedingungen und akzeptiere sie.';
+
+  @override
+  String get termsReadLicence => 'Lizenz lesen';
+
+  @override
+  String get termsAccept => 'Akzeptieren';
+
+  @override
+  String get termsQuit => 'Beenden';
+
+  @override
   String get addAccount => 'Konto hinzufügen';
 
   @override

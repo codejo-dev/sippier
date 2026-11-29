@@ -97,7 +97,7 @@ BEGIN
             VALUE "FileDescription", "Sippier" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "sippier" "\0"
-            VALUE "LegalCopyright", "Copyright 2026 The Sippier Authors. Apache License 2.0." "\0"
+            VALUE "LegalCopyright", "Copyright 2026 codejo. Apache License 2.0." "\0"
             VALUE "OriginalFilename", "sippier.exe" "\0"
             VALUE "ProductName", "Sippier" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"

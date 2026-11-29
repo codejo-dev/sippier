@@ -179,7 +179,8 @@ class _LanguageField extends ConsumerWidget {
           DropdownMenuItem(value: null, child: Text(l.languageSystem(system))),
           for (final locale in AppLocalizations.supportedLocales)
             DropdownMenuItem(
-              value: locale.languageCode,
+              // "en-US" apart from "en"
+              value: locale.toLanguageTag(),
               child: Text(lookupAppLocalizations(locale).languageName),
             ),
         ],

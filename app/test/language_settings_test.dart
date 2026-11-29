@@ -33,6 +33,27 @@ void main() {
     expect(restarted.read(l10nProvider).navSettings, 'Settings');
   });
 
+  test('American English is a language of its own', () async {
+    final dir = await Directory.systemTemp.createTemp('sippier_language');
+    addTearDown(() => dir.delete(recursive: true));
+    ProviderContainer start() {
+      final c = ProviderContainer(
+        overrides: [appDirProvider.overrideWithValue(dir.path)],
+      );
+      addTearDown(c.dispose);
+      return c;
+    }
+
+    final app = start();
+    app.read(languageProvider.notifier).set('en');
+    expect(app.read(l10nProvider).aboutLicence, 'Licence');
+    app.read(languageProvider.notifier).set('en-US');
+    expect(app.read(l10nProvider).aboutLicence, 'License');
+    // strings that don't differ come from British English
+    expect(app.read(l10nProvider).navSettings, 'Settings');
+    expect(start().read(languageProvider), 'en-US');
+  });
+
   test('a language this build lacks follows the system', () async {
     final dir = await Directory.systemTemp.createTemp('sippier_language');
     addTearDown(() => dir.delete(recursive: true));

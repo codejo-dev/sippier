@@ -1,0 +1,11 @@
+{
+  "@@locale": "en_US",
+
+  "languageName": "English (US)",
+  "licences": "Open-source licenses",
+  "licenceCount": "{count, plural, =1{1 license} other{{count} licenses}}",
+  "aboutSippierHint": "Version, author, website and licenses",
+  "aboutLicence": "License",
+  "termsReadLicence": "Read the license",
+  "accountsExportWarning": "The file has your accounts' passwords in it, unencrypted. Anyone who gets it can use your lines. Keep it somewhere safe, and delete it once you don't need it anymore."
+}

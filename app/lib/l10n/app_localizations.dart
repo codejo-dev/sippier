@@ -7,6 +7,8 @@ import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_de.dart';
 import 'app_localizations_en.dart';
+import 'app_localizations_fr.dart';
+import 'app_localizations_nl.dart';
 
 // ignore_for_file: type=lint
 
@@ -96,6 +98,9 @@ abstract class AppLocalizations {
   static const List<Locale> supportedLocales = <Locale>[
     Locale('de'),
     Locale('en'),
+    Locale('en', 'US'),
+    Locale('fr'),
+    Locale('nl'),
   ];
 
   /// Tab with the dialling keypad
@@ -206,10 +211,10 @@ abstract class AppLocalizations {
   /// **'System default ({language})'**
   String languageSystem(String language);
 
-  /// This language's own name, as the language list shows it
+  /// This language's own name, as the language list shows it. This file is British English; app_en_US.arb has the American differences.
   ///
   /// In en, this message translates to:
-  /// **'English'**
+  /// **'English (UK)'**
   String get languageName;
 
   /// macOS and Windows: start Sippier when the user logs in
@@ -385,6 +390,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Licence'**
   String get aboutLicence;
+
+  /// No description provided for @aboutDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Disclaimer'**
+  String get aboutDisclaimer;
+
+  /// Summary of the licence's disclaimer of warranty and limitation of liability, and what they mean for a phone app
+  ///
+  /// In en, this message translates to:
+  /// **'Sippier comes as it is, without warranty, and as far as the law allows, codejo and the contributors aren\'t liable for any damage from using it (Apache License 2.0, sections 7 and 8).\n\nYou\'re responsible for the calls made with your accounts and for what your provider charges for them, also for calls made by mistake or by a fault in Sippier.\n\nDon\'t rely on Sippier for emergency calls. Whether a call to an emergency number gets through, and which location the emergency service sees, depends on your provider and network, and without a registration it doesn\'t work at all.\n\nIncoming calls can be missed, for example while the device sleeps, is offline, or Sippier isn\'t running.'**
+  String get aboutDisclaimerText;
+
+  /// First screen, before the app can be used: the terms to accept
+  ///
+  /// In en, this message translates to:
+  /// **'Before you start'**
+  String get termsTitle;
+
+  /// No description provided for @termsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'To use Sippier, please read and accept these terms.'**
+  String get termsIntro;
+
+  /// No description provided for @termsReadLicence.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the licence'**
+  String get termsReadLicence;
+
+  /// No description provided for @termsAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get termsAccept;
+
+  /// No description provided for @termsQuit.
+  ///
+  /// In en, this message translates to:
+  /// **'Quit'**
+  String get termsQuit;
 
   /// No description provided for @addAccount.
   ///
@@ -1154,19 +1201,35 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['de', 'en'].contains(locale.languageCode);
+      <String>['de', 'en', 'fr', 'nl'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when language+country codes are specified.
+  switch (locale.languageCode) {
+    case 'en':
+      {
+        switch (locale.countryCode) {
+          case 'US':
+            return AppLocalizationsEnUs();
+        }
+        break;
+      }
+  }
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
     case 'de':
       return AppLocalizationsDe();
     case 'en':
       return AppLocalizationsEn();
+    case 'fr':
+      return AppLocalizationsFr();
+    case 'nl':
+      return AppLocalizationsNl();
   }
 
   throw FlutterError(
