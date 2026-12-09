@@ -7,6 +7,8 @@ import 'data/background_settings.dart';
 import 'data/call_history.dart';
 import 'data/language_settings.dart';
 import 'data/terms.dart';
+import 'data/update_settings.dart';
+import 'data/updates.dart';
 import 'l10n/app_localizations.dart';
 import 'phone/log_controller.dart';
 import 'phone/phone_controller.dart';
@@ -87,4 +89,14 @@ final callHistoryProvider = NotifierProvider<CallHistory, List<CallRecord>>(
 
 final logProvider = NotifierProvider<LogController, List<String>>(
   LogController.new,
+);
+
+/// Desktop: a newer release on GitHub, and installing it.
+final updateProvider = NotifierProvider<UpdateController, UpdateState>(
+  UpdateController.new,
+);
+
+/// Desktop: whether to look for a newer release at each start.
+final updateCheckProvider = NotifierProvider<UpdateCheckController, bool>(
+  UpdateCheckController.new,
 );

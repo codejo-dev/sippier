@@ -10,6 +10,10 @@ name: Release
 # Windows one unsigned, so testers install with scripts/install.sh and
 # scripts/install.ps1, which avoid the warnings for downloaded apps. The APK
 # is signed with the release key from scripts/android-release-key.sh.
+#
+# The macOS and Windows builds get their tag as SIPPIER_RELEASE
+# (app/lib/data/updates.dart): at start they look for a newer release and
+# offer to install it.
 
 on:
   push:
@@ -81,7 +85,9 @@ jobs:
           key: native-macos-arm64-${{ steps.native.outputs.submodules }}-${{ hashFiles('native/scripts/**', 'native/patches/**') }}
       - name: Build
         working-directory: app
-        run: flutter build macos --release --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
+        run: |
+          flutter build macos --release --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER" \
+            --dart-define=SIPPIER_RELEASE="$GITHUB_REF_NAME"
       - name: Package
         run: |
           app=app/build/macos/Build/Products/Release/Sippier.app
@@ -151,7 +157,9 @@ jobs:
           key: native-windows-${{ matrix.arch }}-${{ steps.native.outputs.submodules }}-${{ hashFiles('native/scripts/**', 'native/patches/**') }}
       - name: Build
         working-directory: app
-        run: flutter build windows --release --build-name $env:BUILD_NAME --build-number $env:BUILD_NUMBER
+        run: |
+          flutter build windows --release --build-name $env:BUILD_NAME --build-number $env:BUILD_NUMBER `
+            --dart-define=SIPPIER_RELEASE=$env:GITHUB_REF_NAME
       - name: Package
         env:
           ARCH: ${{ matrix.arch }}

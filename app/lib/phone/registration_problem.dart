@@ -52,9 +52,15 @@ RegistrationProblem _explain(AppLocalizations l, String reason) {
       l.problemIntervalTooShortAdvice,
     );
   }
+  // Windows Sockets errors come as "Unknown error [10051]"
+  final wsa = int.tryParse(
+    RegExp(r'\[(100\d\d)\]$').firstMatch(reason.trim())?.group(1) ?? '',
+  );
+
   if (code == 408 ||
       code == 503 ||
       code == 504 ||
+      wsa == 10060 || // WSAETIMEDOUT
       r.contains('timed out') ||
       r.contains('timeout')) {
     return RegistrationProblem(l.problemNoAnswer, l.problemNoAnswerAdvice);
@@ -62,7 +68,9 @@ RegistrationProblem _explain(AppLocalizations l, String reason) {
   if (r.contains('no route to host') ||
       r.contains('network is unreachable') ||
       r.contains('network is down') ||
-      r.contains('cannot assign requested address')) {
+      r.contains('cannot assign requested address') ||
+      // WSAEADDRNOTAVAIL, WSAENETDOWN, WSAENETUNREACH, WSAEHOSTUNREACH
+      const {10049, 10050, 10051, 10065}.contains(wsa)) {
     return RegistrationProblem(l.problemNoNetwork, l.problemNoNetworkAdvice);
   }
   if (code == null &&

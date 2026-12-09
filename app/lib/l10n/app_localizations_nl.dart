@@ -36,6 +36,21 @@ class AppLocalizationsNl extends AppLocalizations {
       'Sta Sippier toe om inkomende oproepen op het vergrendelscherm te tonen.';
 
   @override
+  String bannerUpdateAvailable(String version) {
+    return 'Sippier $version is beschikbaar.';
+  }
+
+  @override
+  String bannerUpdateInstalling(String version) {
+    return 'Sippier $version wordt gedownload… Het start opnieuw zodra het is geïnstalleerd.';
+  }
+
+  @override
+  String bannerUpdateFailed(String version) {
+    return 'Sippier $version kon niet worden geïnstalleerd.';
+  }
+
+  @override
   String get buttonChange => 'Wijzigen';
 
   @override
@@ -55,6 +70,18 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get buttonImport => 'Importeren';
+
+  @override
+  String get buttonLater => 'Later';
+
+  @override
+  String get buttonInstall => 'Installeren';
+
+  @override
+  String get buttonWhatsNew => 'Wat is er nieuw';
+
+  @override
+  String get buttonTryAgain => 'Opnieuw proberen';
 
   @override
   String get headerGeneral => 'Algemeen';
@@ -80,6 +107,13 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get launchAtLoginTray =>
       'Start in het systeemvak, klaar voor oproepen';
+
+  @override
+  String get checkForUpdates => 'Zoeken naar updates';
+
+  @override
+  String get checkForUpdatesHint =>
+      'Zoekt bij elke start op GitHub naar een nieuwere versie';
 
   @override
   String get headerAudio => 'Audio';

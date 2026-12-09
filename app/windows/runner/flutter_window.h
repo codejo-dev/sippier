@@ -26,6 +26,10 @@ class FlutterWindow : public Win32Window {
   // Started at login: stay in the tray instead of showing the window.
   void StartHidden() { start_hidden_ = true; }
 
+  // Sippier started again while running (main.cpp): the running one shows
+  // its window on this registered message.
+  static constexpr wchar_t kShowMessageName[] = L"dev.codejo.Sippier.Show";
+
  protected:
   // Win32Window:
   bool OnCreate() override;
@@ -66,6 +70,9 @@ class FlutterWindow : public Win32Window {
 
   // Sent to top-level windows when Explorer (and its taskbar) restarts.
   UINT taskbar_created_ = 0;
+
+  // kShowMessageName
+  UINT show_message_ = 0;
 };
 
 #endif  // RUNNER_FLUTTER_WINDOW_H_

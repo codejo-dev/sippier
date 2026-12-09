@@ -56,7 +56,7 @@ String defaultRingtone(List<String> tones) =>
     tones.isEmpty ? 'bubbles' : tones.first;
 
 /// Sound files the user picked are copied into `<app support>/ringtones/`,
-/// so the macOS sandbox still lets the core read them later. Their
+/// so the core still finds them when the originals move or go. Their
 /// ringtone value is `file:<file name>`.
 const _filePrefix = 'file:';
 

@@ -36,6 +36,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Allow Sippier to show incoming calls on the lock screen.';
 
   @override
+  String bannerUpdateAvailable(String version) {
+    return 'Sippier $version is available.';
+  }
+
+  @override
+  String bannerUpdateInstalling(String version) {
+    return 'Downloading Sippier $version… It restarts once it\'s installed.';
+  }
+
+  @override
+  String bannerUpdateFailed(String version) {
+    return 'Sippier $version couldn\'t be installed.';
+  }
+
+  @override
   String get buttonChange => 'Change';
 
   @override
@@ -55,6 +70,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get buttonImport => 'Import';
+
+  @override
+  String get buttonLater => 'Later';
+
+  @override
+  String get buttonInstall => 'Install';
+
+  @override
+  String get buttonWhatsNew => 'What\'s new';
+
+  @override
+  String get buttonTryAgain => 'Try again';
 
   @override
   String get headerGeneral => 'General';
@@ -79,6 +106,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get launchAtLoginTray =>
       'Starts in the notification area, ready for calls';
+
+  @override
+  String get checkForUpdates => 'Check for updates';
+
+  @override
+  String get checkForUpdatesHint =>
+      'At each start, looks on GitHub for a newer version';
 
   @override
   String get headerAudio => 'Audio';

@@ -79,7 +79,9 @@ Every version tag is built for macOS (12+, Apple silicon), Windows
 [release](https://github.com/codejo-dev/sippier/releases). The macOS and
 Windows apps aren't code-signed yet. Downloaded with a browser, macOS won't
 open them and Windows warns about them, so install with these scripts
-instead. Running one again updates Sippier.
+instead. Running one again updates Sippier. Once installed, the macOS and
+Windows apps look for a newer release when they start and offer to install
+it; pre-releases only when a pre-release is installed.
 
 macOS, in Terminal:
 

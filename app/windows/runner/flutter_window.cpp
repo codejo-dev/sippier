@@ -112,6 +112,7 @@ bool FlutterWindow::OnCreate() {
   SetUpChannel();
   SetWindowIcons();
   taskbar_created_ = RegisterWindowMessageW(L"TaskbarCreated");
+  show_message_ = RegisterWindowMessageW(kShowMessageName);
   AddTrayIcon();
 
   if (!start_hidden_) {
@@ -336,6 +337,10 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
   }
   if (taskbar_created_ && message == taskbar_created_) {
     AddTrayIcon();
+    return 0;
+  }
+  if (show_message_ && message == show_message_) {
+    ShowAndActivate();
     return 0;
   }
 

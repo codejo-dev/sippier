@@ -29,9 +29,16 @@ void main() {
       for (final reason in [
         'Register: No route to host [65]',
         'Register: Cannot assign requested address [99]',
+        // Windows, after wake
+        'Unknown error [10051]',
+        'Unknown error [10049]',
       ]) {
         expect(RegistrationProblem.from(en, reason).summary, 'No network');
       }
+      expect(
+        RegistrationProblem.from(en, 'Unknown error [10060]').summary,
+        "Provider doesn't answer",
+      );
     });
 
     test('anything else keeps a generic summary', () {

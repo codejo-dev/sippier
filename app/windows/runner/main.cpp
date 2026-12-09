@@ -28,6 +28,27 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
                             command_line_arguments.end(),
                             "--login") != command_line_arguments.end();
 
+  // One Sippier per user session. Closing the window only hides it in the
+  // tray, so starting Sippier again is how people bring it back; a second
+  // one would register the same accounts again (calls ring on both, and
+  // both log into the same file). Shows the running one instead.
+  HANDLE single = ::CreateMutexW(nullptr, FALSE, L"Local\\dev.codejo.Sippier");
+  if (single && ::GetLastError() == ERROR_ALREADY_EXISTS) {
+    HWND running = ::FindWindowW(L"FLUTTER_RUNNER_WIN32_WINDOW", L"Sippier");
+    if (running && !at_login) {
+      DWORD pid = 0;
+      ::GetWindowThreadProcessId(running, &pid);
+      // lets it come to the front, as this process may
+      ::AllowSetForegroundWindow(pid);
+      ::PostMessageW(running,
+                     ::RegisterWindowMessageW(FlutterWindow::kShowMessageName),
+                     0, 0);
+    }
+    ::CloseHandle(single);
+    ::CoUninitialize();
+    return EXIT_SUCCESS;
+  }
+
   project.set_dart_entrypoint_arguments(std::move(command_line_arguments));
 
   FlutterWindow window(project);

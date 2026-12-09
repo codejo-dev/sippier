@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/updates.dart';
 import '../l10n/app_localizations.dart';
 import '../providers.dart';
 import 'about_page.dart';
@@ -45,6 +46,8 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       onResume: _checkSystemSettings,
     );
     _checkSystemSettings();
+    // Desktop release builds: a newer release, shown as a banner
+    ref.read(updateProvider.notifier).check();
   }
 
   /// Android settings that stop calls from coming in or showing up.
@@ -108,7 +111,9 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     ];
     Widget body = IndexedStack(index: _tab, children: pages);
     final stayAwake = ref.watch(stayAwakeProvider);
+    final update = ref.watch(updateProvider);
     final banners = [
+      if (_updateBanner(l, update) case final banner?) banner,
       if (_backgroundRestricted)
         MaterialBanner(
           leading: const Icon(Icons.battery_alert_outlined),
@@ -206,6 +211,55 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         ],
       ),
     );
+  }
+}
+
+/// A newer release (desktop): install it now or at the next start. Not
+/// while there are calls, when the call screen replaces all this.
+extension on _HomeShellState {
+  MaterialBanner? _updateBanner(AppLocalizations l, UpdateState state) {
+    final updates = ref.read(updateProvider.notifier);
+    void whatsNew(Update u) => ref.read(platformProvider).openUrl(u.url);
+    return switch (state) {
+      NoUpdate() => null,
+      UpdateAvailable(:final update) => MaterialBanner(
+        leading: const Icon(Icons.system_update_alt),
+        content: Text(l.bannerUpdateAvailable('${update.version}')),
+        actions: [
+          TextButton(
+            onPressed: () => whatsNew(update),
+            child: Text(l.buttonWhatsNew),
+          ),
+          TextButton(onPressed: updates.later, child: Text(l.buttonLater)),
+          TextButton(onPressed: updates.install, child: Text(l.buttonInstall)),
+        ],
+      ),
+      UpdateInstalling(:final update, :final progress) => MaterialBanner(
+        leading: SizedBox.square(
+          dimension: 24,
+          child: CircularProgressIndicator(value: progress, strokeWidth: 3),
+        ),
+        content: Text(l.bannerUpdateInstalling('${update.version}')),
+        actions: [
+          TextButton(onPressed: null, child: Text(l.buttonInstall)),
+        ],
+      ),
+      UpdateFailed(:final update) => MaterialBanner(
+        leading: const Icon(Icons.error_outline),
+        content: Text(l.bannerUpdateFailed('${update.version}')),
+        actions: [
+          TextButton(
+            onPressed: () => whatsNew(update),
+            child: Text(l.buttonWhatsNew),
+          ),
+          TextButton(onPressed: updates.later, child: Text(l.buttonLater)),
+          TextButton(
+            onPressed: updates.install,
+            child: Text(l.buttonTryAgain),
+          ),
+        ],
+      ),
+    };
   }
 }
 

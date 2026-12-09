@@ -151,6 +151,24 @@ abstract class AppLocalizations {
   /// **'Allow Sippier to show incoming calls on the lock screen.'**
   String get bannerLockScreen;
 
+  /// Desktop, at start when GitHub has a newer release
+  ///
+  /// In en, this message translates to:
+  /// **'Sippier {version} is available.'**
+  String bannerUpdateAvailable(String version);
+
+  /// No description provided for @bannerUpdateInstalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading Sippier {version}… It restarts once it\'s installed.'**
+  String bannerUpdateInstalling(String version);
+
+  /// No description provided for @bannerUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sippier {version} couldn\'t be installed.'**
+  String bannerUpdateFailed(String version);
+
   /// No description provided for @buttonChange.
   ///
   /// In en, this message translates to:
@@ -193,6 +211,30 @@ abstract class AppLocalizations {
   /// **'Import'**
   String get buttonImport;
 
+  /// No description provided for @buttonLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get buttonLater;
+
+  /// No description provided for @buttonInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get buttonInstall;
+
+  /// No description provided for @buttonWhatsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get buttonWhatsNew;
+
+  /// No description provided for @buttonTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get buttonTryAgain;
+
   /// No description provided for @headerGeneral.
   ///
   /// In en, this message translates to:
@@ -234,6 +276,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Starts in the notification area, ready for calls'**
   String get launchAtLoginTray;
+
+  /// macOS and Windows: look for a newer release on GitHub at each start
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get checkForUpdates;
+
+  /// No description provided for @checkForUpdatesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'At each start, looks on GitHub for a newer version'**
+  String get checkForUpdatesHint;
 
   /// No description provided for @headerAudio.
   ///

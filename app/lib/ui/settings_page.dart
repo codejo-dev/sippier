@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/updates.dart';
 import '../l10n/app_localizations.dart';
 import '../phone/phone_state.dart';
 import '../providers.dart';
@@ -27,6 +28,14 @@ class SettingsPage extends ConsumerWidget {
           _Header(l.headerGeneral),
           const _LanguageField(),
           const _LaunchAtLoginSwitch(),
+          // Desktop: Android updates come with the APK
+          if (platformAsset() != null)
+            SwitchListTile(
+              title: Text(l.checkForUpdates),
+              subtitle: Text(l.checkForUpdatesHint),
+              value: ref.watch(updateCheckProvider),
+              onChanged: ref.read(updateCheckProvider.notifier).set,
+            ),
           _Header(l.headerAudio),
           if (Platform.isAndroid)
             ListTile(

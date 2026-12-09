@@ -38,6 +38,8 @@
 #define SLEEP_WAIT_MS 3000   /* for unregisters to be confirmed */
 #define WAKE_RETRY_MS 3000   /* the network can take a while after wake */
 #define WAKE_TRIES    10
+/* then a REGISTER that couldn't be sent, as libre waits after a failure */
+#define UNSENT_RETRY_MS 30000
 /* Wi-Fi, its addresses and DNS servers come one after the other */
 #define NETWORK_SETTLE_MS 2000
 /* Android battery saver (sc_keepalive) */
@@ -132,6 +134,10 @@ static struct {
 	struct play *ring;
 	struct mqueue *mq;
 	bool authfail[MAX_ACCOUNTS];
+	/* the last REGISTER couldn't be sent ("Network is unreachable"
+	 * while Wi-Fi comes back): no answer is coming, and libre doesn't
+	 * retry it, unlike a failure the registrar answered */
+	bool unsent[MAX_ACCOUNTS];
 	/* registration the app asked for; what wake restores */
 	bool enabled[MAX_ACCOUNTS];
 	/* last REGISTER 200 OK (boottime ms) and the expiry it granted [s] */
@@ -678,16 +684,54 @@ static void prepare_sleep(void *ack)
 }
 
 
+static void wake_register(void *arg);
+
+
+/* Registers account i and notes whether the REGISTER could be sent */
+static int register_acc(int i)
+{
+	int err = ua_register(g.uas[i]);
+
+	g.unsent[i] = err != 0;
+
+	return err;
+}
+
+
+/* Failed: the registrar answered with an error, or the REGISTER couldn't
+ * be sent (ua_regfailed() only knows the first) */
+static bool reg_failed(int i)
+{
+	return g.unsent[i] || ua_regfailed(g.uas[i]);
+}
+
+
+/* A REGISTER couldn't be sent outside wake and network changes, which
+ * retry on their own (wake_register) */
+static void retry_unsent(void)
+{
+	if (tmr_isrunning(&g.wake_tmr))
+		return;
+
+	g.wake_tries = WAKE_TRIES;
+	tmr_start(&g.wake_tmr, UNSENT_RETRY_MS, wake_register, NULL);
+}
+
+
 /*
  * The network is often not back right at wake ("No route to host" for a
- * few seconds), and libre waits 30 s or more after a failure, so start
- * failed registrations over for a while. One still waiting for an answer
- * is left alone: a second REGISTER gets Vodafone's "491 ... Parallel
- * registrations".
+ * few seconds; on Wi-Fi after Modern Standby 30 s or more), and libre
+ * waits 30 s or more after a failure, so start failed registrations over
+ * every few seconds for a while. One still waiting for an answer is left
+ * alone: a second REGISTER gets Vodafone's "491 ... Parallel
+ * registrations". A REGISTER that couldn't be sent has no answer coming
+ * and libre won't retry it, so it's retried until it goes out, also after
+ * that while: the network can come back with the same addresses and no
+ * change to report (Modern Standby keeps them).
  */
 static void wake_register(void *arg)
 {
-	bool pending = false;
+	bool pending = false, unsent = false;
 	(void)arg;
 
 	for (int i = 0; i < MAX_ACCOUNTS; i++) {
@@ -696,13 +740,20 @@ static void wake_register(void *arg)
 		if (!g.enabled[i] || !ua || ua_isregistered(ua))
 			continue;
 
-		if (!g.wake_tries || ua_regfailed(ua))
-			(void)ua_register(ua);
+		if (!g.wake_tries || reg_failed(i))
+			(void)register_acc(i);
 		pending = true;
+		unsent |= g.unsent[i];
 	}
 
-	if (pending && ++g.wake_tries < WAKE_TRIES)
+	if (pending && g.wake_tries + 1 < WAKE_TRIES) {
+		g.wake_tries++;
 		tmr_start(&g.wake_tmr, WAKE_RETRY_MS, wake_register, NULL);
+	}
+	else if (unsent) {
+		g.wake_tries = WAKE_TRIES;
+		tmr_start(&g.wake_tmr, UNSENT_RETRY_MS, wake_register, NULL);
+	}
 }
 
 
@@ -787,8 +838,8 @@ static int reset_network(void)
 	err = uag_reset_transp(false, true);
 
 	for (int i = 0; i < MAX_ACCOUNTS; i++) {
-		if (g.enabled[i] && g.uas[i])
-			(void)ua_register(g.uas[i]);
+		if (g.enabled[i] && g.uas[i] && register_acc(i))
+			retry_unsent();
 	}
 
 	return err;
@@ -1151,6 +1202,7 @@ int sc_account_remove(int acc)
 	if (ua) {
 		g.uas[acc] = NULL;
 		g.enabled[acc] = false;
+		g.unsent[acc] = false;
 		ua_destroy(ua);
 	}
 	re_thread_leave();
@@ -1188,6 +1240,7 @@ int sc_account_update(int acc, const char *aor, const char *password)
 	 * registration for what may be the same address of record. */
 	g.uas[acc] = NULL;
 	g.enabled[acc] = false;  /* until sc_account_register() */
+	g.unsent[acc] = false;
 	ua_destroy(old);
 
 	err = ua_alloc(&ua, aor);
@@ -1227,10 +1280,15 @@ int sc_account_register(int acc, int enable)
 	}
 	else {
 		g.enabled[acc] = enable != 0;
-		if (enable)
-			err = ua_register(ua);
-		else
+		g.unsent[acc] = false;
+		if (enable) {
+			err = register_acc(acc);
+			if (err)
+				retry_unsent();
+		}
+		else {
 			ua_unregister(ua);
+		}
 	}
 	re_thread_leave();
 
@@ -1576,7 +1634,7 @@ int sc_keepalive(void)
 		age = now - g.reg_ok_ms[i];
 
 		/* waiting for an answer: a second REGISTER gets a 491 */
-		if ((!ua_isregistered(ua) && !ua_regfailed(ua)) ||
+		if ((!ua_isregistered(ua) && !reg_failed(i)) ||
 		    (g.refresh_ms[i] && now - g.refresh_ms[i] < REFRESH_WAIT_MS)) {
 			next = min(next, (uint64_t)KEEPALIVE_MIN_MS);
 			continue;
@@ -1586,7 +1644,7 @@ int sc_keepalive(void)
 			/* failed: start over */
 			info("sippier: keep-alive: registering %s again\n",
 			     account_aor(ua_account(ua)));
-			(void)ua_register(ua);
+			(void)register_acc(i);
 			due = KEEPALIVE_MIN_MS;
 		}
 		else if (!g.reg_ok_ms[i] || age >= expires_ms / 2) {

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -17,6 +18,7 @@ Future<void> main() async {
   _registerNativeLicenses();
   final dir = await getApplicationSupportDirectory();
   await dir.create(recursive: true);
+  if (Platform.isMacOS) await _copyFromSandbox(dir);
   final container = ProviderContainer(
     overrides: [appDirProvider.overrideWithValue(dir.path)],
   );
@@ -55,6 +57,24 @@ class SippierApp extends ConsumerWidget {
       darkTheme: sippierTheme(Brightness.dark),
       home: accepted ? const HomeShell() : const TermsPage(),
     );
+  }
+}
+
+/// Before it updated itself, Sippier ran in macOS's App Sandbox, which
+/// kept its files in its container. Without the sandbox they're in
+/// ~/Library/Application Support: copied there on the first start, so the
+/// accounts, history and settings stay. The container is left as it was.
+Future<void> _copyFromSandbox(Directory dir) async {
+  final home = Platform.environment['HOME'];
+  if (home == null || File('${dir.path}/terms.json').existsSync()) return;
+  final id = dir.uri.pathSegments.lastWhere((s) => s.isNotEmpty);
+  final old = '$home/Library/Containers/$id/Data/Library/Application Support/$id';
+  if (old == dir.path || !File('$old/terms.json').existsSync()) return;
+  try {
+    final cp = await Process.run('/bin/cp', ['-Rp', '$old/.', dir.path]);
+    if (cp.exitCode != 0) debugPrint('Copying $old failed: ${cp.stderr}');
+  } catch (e) {
+    debugPrint('Copying $old failed: $e');
   }
 }
 

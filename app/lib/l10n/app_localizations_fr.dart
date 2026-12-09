@@ -36,6 +36,21 @@ class AppLocalizationsFr extends AppLocalizations {
       'Autorisez Sippier à afficher les appels entrants sur l’écran de verrouillage.';
 
   @override
+  String bannerUpdateAvailable(String version) {
+    return 'Sippier $version est disponible.';
+  }
+
+  @override
+  String bannerUpdateInstalling(String version) {
+    return 'Téléchargement de Sippier $version… Il redémarre une fois installé.';
+  }
+
+  @override
+  String bannerUpdateFailed(String version) {
+    return 'Sippier $version n’a pas pu être installé.';
+  }
+
+  @override
   String get buttonChange => 'Modifier';
 
   @override
@@ -55,6 +70,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get buttonImport => 'Importer';
+
+  @override
+  String get buttonLater => 'Plus tard';
+
+  @override
+  String get buttonInstall => 'Installer';
+
+  @override
+  String get buttonWhatsNew => 'Nouveautés';
+
+  @override
+  String get buttonTryAgain => 'Réessayer';
 
   @override
   String get headerGeneral => 'Général';
@@ -80,6 +107,13 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get launchAtLoginTray =>
       'Démarre dans la zone de notification, prêt pour les appels';
+
+  @override
+  String get checkForUpdates => 'Rechercher les mises à jour';
+
+  @override
+  String get checkForUpdatesHint =>
+      'À chaque démarrage, cherche une version plus récente sur GitHub';
 
   @override
   String get headerAudio => 'Audio';
