@@ -222,7 +222,7 @@ extension on _HomeShellState {
     void whatsNew(Update u) => ref.read(platformProvider).openUrl(u.url);
     return switch (state) {
       NoUpdate() => null,
-      UpdateAvailable(:final update) => MaterialBanner(
+      UpdateAvailable(:final update) => _banner(
         leading: const Icon(Icons.system_update_alt),
         content: Text(l.bannerUpdateAvailable('${update.version}')),
         actions: [
@@ -234,7 +234,7 @@ extension on _HomeShellState {
           TextButton(onPressed: updates.install, child: Text(l.buttonInstall)),
         ],
       ),
-      UpdateInstalling(:final update, :final progress) => MaterialBanner(
+      UpdateInstalling(:final update, :final progress) => _banner(
         leading: SizedBox.square(
           dimension: 24,
           child: CircularProgressIndicator(value: progress, strokeWidth: 3),
@@ -244,7 +244,7 @@ extension on _HomeShellState {
           TextButton(onPressed: null, child: Text(l.buttonInstall)),
         ],
       ),
-      UpdateFailed(:final update) => MaterialBanner(
+      UpdateFailed(:final update) => _banner(
         leading: const Icon(Icons.error_outline),
         content: Text(l.bannerUpdateFailed('${update.version}')),
         actions: [
@@ -260,6 +260,23 @@ extension on _HomeShellState {
         ],
       ),
     };
+  }
+
+  /// MaterialBanner puts two or more actions on a row of their own; where
+  /// the window is wide enough they share the text's row instead.
+  MaterialBanner _banner({
+    required Widget leading,
+    required Widget content,
+    required List<Widget> actions,
+  }) {
+    final wide = MediaQuery.sizeOf(context).width >= 600;
+    return MaterialBanner(
+      leading: leading,
+      content: content,
+      actions: wide && actions.length > 1
+          ? [Row(mainAxisSize: MainAxisSize.min, children: actions)]
+          : actions,
+    );
   }
 }
 

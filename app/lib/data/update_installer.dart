@@ -75,12 +75,18 @@ class UpdateInstaller {
 
     String q(String s) => "'${s.replaceAll("'", "''")}'";
     final log = '${Directory.systemTemp.path}\\sippier-update.log';
+    // The helper's first sign of life; Sippier quits only once it's there
+    final started = File(
+      '${Directory.systemTemp.path}\\sippier-update-started-$pid',
+    );
+    if (await started.exists()) await started.delete();
     final script =
         '''
 \$ErrorActionPreference = 'Stop'
 \$dir = ${q(dir)}; \$new = ${q(staged.path)}; \$old = ${q('$dir.old')}
 \$exe = ${q(exe.path)}; \$log = ${q(log)}
 try {
+  New-Item -ItemType File -Path ${q(started.path)} -Force | Out-Null
   Wait-Process -Id $pid -Timeout 60 -ErrorAction SilentlyContinue
   Stop-Process -Id $pid -Force -ErrorAction SilentlyContinue
   if (Test-Path -LiteralPath \$old) { Remove-Item -LiteralPath \$old -Recurse -Force }
@@ -102,19 +108,36 @@ try {
     final encoded = base64.encode(
       script.codeUnits.expand((c) => [c & 0xff, c >> 8]).toList(),
     );
-    return () => Process.start(
-      '$system\\System32\\WindowsPowerShell\\v1.0\\powershell.exe',
-      [
-        '-NoProfile',
-        '-NonInteractive',
-        '-WindowStyle',
-        'Hidden',
-        '-EncodedCommand',
-        encoded,
-      ],
-      workingDirectory: Directory.systemTemp.path,
-      mode: ProcessStartMode.detached,
-    );
+    return () async {
+      // Through cmd's start: a detached process has no console, and Windows
+      // PowerShell quits at once without one, before running anything.
+      // start gives it its own (minimized, then hidden).
+      await Process.start(
+        '$system\\System32\\cmd.exe',
+        [
+          '/d',
+          '/c',
+          'start',
+          '""',
+          '/min',
+          '$system\\System32\\WindowsPowerShell\\v1.0\\powershell.exe',
+          '-NoProfile',
+          '-NonInteractive',
+          '-WindowStyle',
+          'Hidden',
+          '-EncodedCommand',
+          encoded,
+        ],
+        workingDirectory: Directory.systemTemp.path,
+        mode: ProcessStartMode.detached,
+      );
+      // Without the helper nothing would start Sippier again
+      for (var i = 0; !await started.exists(); i++) {
+        if (i >= 150) throw StateError("The updater didn't start");
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
+      await started.delete().catchError((_) => started);
+    };
   }
 
   /// /Applications/Sippier.app, or wherever it is; its folder must be
